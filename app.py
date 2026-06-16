@@ -437,6 +437,19 @@ def build_model_comparison_cv(raw_df: pd.DataFrame, n_splits: int = 5) -> dict[s
     return comparison_results
 
 
+@st.cache_data
+def get_cached_model_comparison(n_splits: int = 5) -> dict[str, pd.DataFrame]:
+    """Compute and cache cross-validation comparison results once.
+
+    This helper reads the cached raw data (via `get_raw_data`) and delegates
+    to `build_model_comparison_cv`. By referencing `get_raw_data()` (also
+    cached) we avoid passing large DataFrame objects directly into the
+    cache key each time the page renders.
+    """
+    raw_df = get_raw_data()
+    return build_model_comparison_cv(raw_df, n_splits=n_splits)
+
+
 def summarize_model_comparison(cv_results: dict[str, pd.DataFrame]) -> pd.DataFrame:
     summary: list[dict] = []
     for name, fold_df in cv_results.items():
@@ -1319,7 +1332,7 @@ def render_model_information_page(
         ],
     )
 
-    cv_results = build_model_comparison_cv(raw_df)
+    cv_results = get_cached_model_comparison()
     comparison_summary = summarize_model_comparison(cv_results)
     xgb_summary = comparison_summary[comparison_summary["Model"] == "XGBoost"].iloc[0]
 
