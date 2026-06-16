@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import joblib
 from pathlib import Path
 
@@ -14,14 +15,14 @@ def load_saved_model_comparison_results() -> dict:
         )
 
     saved = joblib.load(MODEL_COMPARISON_CACHE)
-    if saved.get("model_path") != str(PRIMARY_MODEL_PATH):
+    if saved.get("model_name") != PRIMARY_MODEL_PATH.name:
         raise RuntimeError(
             "Cached model comparison metrics are stale: the cached model path does not match the active model path. "
             "Regenerate the cache with the current trained model."
         )
 
-    current_mtime = Path(PRIMARY_MODEL_PATH).stat().st_mtime
-    if saved.get("model_mtime") != current_mtime:
+    current_hash = hashlib.sha256(Path(PRIMARY_MODEL_PATH).read_bytes()).hexdigest()
+    if saved.get("model_hash") != current_hash:
         raise RuntimeError(
             "Cached model comparison metrics are stale: the trained model artifact has changed. "
             "Regenerate the cache with the current trained model."
@@ -31,9 +32,10 @@ def load_saved_model_comparison_results() -> dict:
 
 
 def save_model_comparison_results(cv_results: dict[str, any], comparison_summary: object) -> None:
+    model_path = Path(PRIMARY_MODEL_PATH)
     payload = {
-        "model_path": str(PRIMARY_MODEL_PATH),
-        "model_mtime": Path(PRIMARY_MODEL_PATH).stat().st_mtime,
+        "model_name": model_path.name,
+        "model_hash": hashlib.sha256(model_path.read_bytes()).hexdigest(),
         "cv_results": cv_results,
         "comparison_summary": comparison_summary,
     }
