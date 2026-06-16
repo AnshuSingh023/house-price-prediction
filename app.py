@@ -25,6 +25,7 @@ from backend.insights import (
     property_segment,
     validate_prediction_inputs,
 )
+from backend.model_cache import load_saved_model_comparison_results
 from backend.model_loader import load_xgb_model
 from backend.prediction import build_prediction_frame, predict_house_price
 from backend.reporting import generate_valuation_report_pdf
@@ -355,99 +356,9 @@ def format_currency(value: float) -> str:
 
 
 @st.cache_data
-def build_model_comparison_cv(raw_df: pd.DataFrame, n_splits: int = 5) -> dict[str, pd.DataFrame]:
-    pipelines = {
-        "Linear Regression": Pipeline(
-            [
-                ("preprocess", HousePricePreprocessor()),
-                ("model", LinearRegression()),
-            ]
-        ),
-        "Ridge": Pipeline(
-            [
-                ("preprocess", HousePricePreprocessor()),
-                ("model", Ridge(alpha=1.0)),
-            ]
-        ),
-        "Lasso": Pipeline(
-            [
-                ("preprocess", HousePricePreprocessor()),
-                ("model", Lasso(alpha=0.001, max_iter=10000)),
-            ]
-        ),
-        "Random Forest": Pipeline(
-            [
-                ("preprocess", HousePricePreprocessor()),
-                (
-                    "model",
-                    RandomForestRegressor(
-                        n_estimators=200,
-                        random_state=42,
-                        n_jobs=-1,
-                    ),
-                ),
-            ]
-        ),
-        "XGBoost": Pipeline(
-            [
-                ("preprocess", HousePricePreprocessor()),
-                (
-                    "model",
-                    XGBRegressor(
-                        **{
-                            **XGB_MODEL_PARAMS,
-                            "random_state": 42,
-                            "n_jobs": -1,
-                        }
-                    ),
-                ),
-            ]
-        ),
-    }
-
-    comparison_results: dict[str, pd.DataFrame] = {}
-    X = raw_df.drop(columns=["SalePrice"])
-    y_log = np.log1p(raw_df["SalePrice"].to_numpy())
-
-    kf = KFold(n_splits=n_splits, shuffle=True, random_state=42)
-    for name, pipeline in pipelines.items():
-        fold_metrics = []
-        for fold, (train_idx, val_idx) in enumerate(kf.split(X), start=1):
-            X_train = X.iloc[train_idx].copy()
-            X_val = X.iloc[val_idx].copy()
-            y_train = y_log[train_idx]
-            y_val = y_log[val_idx]
-
-            pipeline.fit(X_train, y_train)
-            pred_log = pipeline.predict(X_val)
-            pred_price = np.expm1(pred_log)
-            actual_price = np.expm1(y_val)
-
-            fold_metrics.append(
-                {
-                    "Fold": fold,
-                    "R2": float(r2_score(actual_price, pred_price)),
-                    "MAE": float(mean_absolute_error(actual_price, pred_price)),
-                    "RMSE": float(np.sqrt(mean_squared_error(actual_price, pred_price))),
-                }
-            )
-
-        comparison_results[name] = pd.DataFrame(fold_metrics)
-
-    return comparison_results
-
-
-@st.cache_data
-def get_cached_model_comparison(n_splits: int = 5) -> dict[str, pd.DataFrame]:
-    """Compute and cache cross-validation comparison results once.
-
-    This helper reads the cached raw data (via `get_raw_data`) and delegates
-    to `build_model_comparison_cv`. By referencing `get_raw_data()` (also
-    cached) we avoid passing large DataFrame objects directly into the
-    cache key each time the page renders.
-    """
-    raw_df = get_raw_data()
-    return build_model_comparison_cv(raw_df, n_splits=n_splits)
+def get_cached_model_comparison() -> dict[str, object]:
+    """Load precomputed model comparison results from persistent storage."""
+    return load_saved_model_comparison_results()
 
 
 def summarize_model_comparison(cv_results: dict[str, pd.DataFrame]) -> pd.DataFrame:
@@ -1332,8 +1243,9 @@ def render_model_information_page(
         ],
     )
 
-    cv_results = get_cached_model_comparison()
-    comparison_summary = summarize_model_comparison(cv_results)
+    saved_results = get_cached_model_comparison()
+    cv_results = saved_results["cv_results"]
+    comparison_summary = saved_results["comparison_summary"]
     xgb_summary = comparison_summary[comparison_summary["Model"] == "XGBoost"].iloc[0]
 
     metrics_cols = st.columns(3, gap="large")

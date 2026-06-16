@@ -15,6 +15,7 @@ PROCESSED_TEST_PATH = PROCESSED_DIR / "test_processed.csv"
 PRIMARY_MODEL_PATH = MODELS_DIR / "gui_xgb_upgrade_model.pkl"
 LEGACY_GUI_MODEL_PATH = MODELS_DIR / "gui_xgb_model.pkl"
 XGB_MODEL_PATH = MODELS_DIR / "xgb_model.pkl"
+MODEL_COMPARISON_CACHE = MODELS_DIR / "model_comparison_cache.pkl"
 
 PREDICTION_FEATURES = [
     "Neighborhood",
