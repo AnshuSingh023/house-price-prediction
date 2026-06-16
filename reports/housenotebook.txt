@@ -1,0 +1,795 @@
+import pandas as pd
+import numpy as np
+
+df_train = pd.read_csv('train.csv')
+df_test = pd.read_csv('test.csv')
+
+X_train = df_train.drop("SalePrice", axis=1)
+y_train = df_train["SalePrice"]
+
+df = pd.concat([X_train, df_test], axis=0)
+df
+
+df = df.reset_index(drop=True)
+
+feature transformation
+
+for col in df.columns[df.count() < 2919]:
+    print(col, "->", df[col].count())
+
+mask = (df['GarageType'].notna()) & (df['GarageArea'].isna())
+
+# fill using GarageType-wise mode
+df.loc[mask, 'GarageArea'] = (df.groupby('GarageType')['GarageArea'].transform(lambda x: x.fillna(x.mode()[0])))
+
+
+
+
+mask = (df['GarageType'].notna()) & (df['GarageCars'].isna())
+
+# fill using GarageType-wise mode
+df.loc[mask, 'GarageCars'] = (df.groupby('GarageType')['GarageCars'].transform(lambda x: x.fillna(x.mode()[0])))
+
+df.loc[df['GarageType'].isna(), 'GarageYrBlt'] = 0
+
+# select rows
+mask = (df['GarageType'].notna()) & (df['GarageYrBlt'].isna())
+
+# before filling
+print("Before Filling")
+print(df.loc[mask, ['GarageType', 'GarageYrBlt', 'YearBuilt']])
+
+# fill values
+df.loc[mask, 'GarageYrBlt'] = df.loc[mask, 'YearBuilt']
+
+# convert into integer
+df['GarageYrBlt'] = df['GarageYrBlt'].astype('Int64')
+
+# after filling
+print("\nAfter Filling")
+print(df.loc[mask, ['GarageType', 'GarageYrBlt', 'YearBuilt']])
+
+
+
+
+
+
+# fill NoGarage rows
+df.loc[
+    (df['GarageType'] == 'NoGarage') & (df['GarageQual'].isna()),
+    'GarageQual'
+] = 'NoGarage'
+
+
+# fill remaining missing using mode
+df['GarageQual'] = df['GarageQual'].fillna(df.groupby('GarageType')['GarageQual'].transform(lambda x: x.fillna(x.mode()[0])))
+
+# check
+print(df['GarageQual'].count())
+
+
+
+
+
+# fill NoGarage rows
+df.loc[
+    (df['GarageType'] == 'NoGarage') & (df['GarageCond'].isna()),
+    'GarageCond'
+] = 'NoGarage'
+
+
+# fill remaining missing using mode
+df['GarageCond'] = df['GarageCond'].fillna(df.groupby('GarageType')['GarageCond'].transform(lambda x: x.fillna(x.mode()[0])))
+
+# check
+print(df['GarageCond'].count())
+
+
+
+# fill NoGarage rows
+df.loc[
+    (df['GarageType'] == 'NoGarage') & (df['GarageFinish'].isna()),
+    'GarageFinish'
+] = 'NoGarage'
+
+
+# fill remaining missing using mode
+df['GarageFinish'] = df['GarageFinish'].fillna(df.groupby('GarageType')['GarageFinish'].transform(lambda x: x.fillna(x.mode()[0])))
+
+# check
+print(df['GarageFinish'].count())
+
+
+
+df['Fence'] = df['Fence'].fillna('NoFence')
+
+
+
+df['MiscFeature'] = df['MiscFeature'].fillna('NoMiscFeature')
+
+
+
+df['SaleType'] = df.groupby('SaleCondition')['SaleType'].transform(lambda x: x.fillna(x.mode()[0]))
+
+
+
+df_train.groupby(df_train['PoolQC'].isnull())['SalePrice'].mean()
+
+
+
+
+
+df['PoolQC'] = df['PoolQC'].fillna('NoPool')
+
+
+
+df['Alley'] = df['Alley'].fillna('NoAlley')
+
+
+df['MasVnrType'] = df['MasVnrType'].fillna('NoVeneer')
+
+
+
+
+df['MasVnrArea'] = df['MasVnrArea'].fillna(0)
+
+
+
+bsmt_cat_cols = [
+    'BsmtQual',
+    'BsmtCond',
+    'BsmtExposure',
+    'BsmtFinType1',
+    'BsmtFinType2'
+]
+
+for col in bsmt_cat_cols:
+    df[col] = df[col].fillna('NoBsmt')
+
+
+
+
+bsmt_num_cols = [
+    'BsmtFinSF1',
+    'BsmtFinSF2',
+    'BsmtUnfSF',
+    'TotalBsmtSF'
+]
+
+for col in bsmt_num_cols:
+    df[col] = df[col].fillna(0)
+
+
+
+df['Electrical'] = df.groupby('Neighborhood')['Electrical'].transform(lambda x: x.fillna(x.mode()[0]))
+
+
+
+df['BsmtFullBath'] = df['BsmtFullBath'].fillna(0)
+
+df['BsmtHalfBath'] = df['BsmtHalfBath'].fillna(0)
+
+df['KitchenQual'] = df.groupby('Neighborhood')['KitchenQual'].transform(lambda x: x.fillna(x.mode()[0]))
+
+df['Functional'] = df['Functional'].fillna(
+    df['Functional'].mode()[0]
+)
+
+
+df['FireplaceQu'] = df['FireplaceQu'].fillna('NoFireplace')
+
+
+df['MSZoning'] = df.groupby('Neighborhood')['MSZoning'].transform(lambda x: x.fillna(x.mode()[0]))
+
+
+df['LotFrontage'] = df.groupby('Neighborhood')['LotFrontage'].transform(lambda x: x.fillna(x.median()))
+
+
+df['Utilities'] = df['Utilities'].fillna(
+    df['Utilities'].mode()[0]
+)
+
+
+
+df['Exterior1st'] = df.groupby('Neighborhood')['Exterior1st'].transform(lambda x: x.fillna(x.mode()[0]))
+
+
+
+
+df['Exterior2nd'] = df.groupby('Neighborhood')['Exterior2nd'].transform(lambda x: x.fillna(x.mode()[0]))
+
+
+
+df['TotalBath'] = df['FullBath'] + 0.5*df['HalfBath'] + df['BsmtFullBath'] + 0.5*df['BsmtHalfBath']
+
+
+df['HouseAge'] = df['YrSold'] - df['YearBuilt']
+
+
+df['RemodAge'] = df['YrSold'] - df['YearRemodAdd']
+
+
+df['Qual_Area'] = df['OverallQual'] * df['GrLivArea']
+
+
+df['GarageScore'] = df['GarageCars'] * df['GarageArea']
+
+df['TotalPorchSF'] = df['OpenPorchSF'] + df['EnclosedPorch'] + df['3SsnPorch'] + df['ScreenPorch']
+
+df['BsmtRatio'] = df['BsmtFinSF1'] / (df['TotalBsmtSF'] + 1)
+
+df['Shape_Config'] = df['LotShape'] + "_" + df['LotConfig']
+
+
+
+
+ df_Anova = df.iloc[:1460]
+ df_Anova
+
+ df_Anova['SalePrice'] = df_train['SalePrice']
+
+
+ df_Anova['SalePrice'] = df_train['SalePrice']
+
+
+from scipy.stats import f_oneway
+ import pandas as pd
+
+ def anova_test(df, categorical_cols, target_col):
+    
+     results = []
+    
+    for col in categorical_cols:
+        
+         groups = []
+        
+         for category in df[col].dropna().unique():
+            
+             group = df[df[col] == category][target_col]
+            
+             groups.append(group)
+        
+         f_stat, p_value = f_oneway(*groups)
+        
+         results.append({
+             'Feature': col,
+             'F_score': f_stat,
+             'p_value': p_value
+         })
+    
+     result_df = pd.DataFrame(results)
+    
+     result_df = result_df.sort_values(
+         by='F_score',
+         ascending=False
+     )
+    
+     return result_df
+
+anova_result = anova_test(
+    df=df_Anova,
+    categorical_cols=cat_cols,
+    target_col='SalePrice'
+)
+
+print(anova_result)
+
+
+encoding
+
+
+
+ordinal_mappings = {
+
+    'LotShape': {
+        'Reg': 4,
+        'IR1': 3,
+        'IR2': 2,
+        'IR3': 1
+    },
+
+    'LandSlope': {
+        'Gtl': 3,
+        'Mod': 2,
+        'Sev': 1
+    },
+
+    'ExterQual': {
+        'Ex': 5,
+        'Gd': 4,
+        'TA': 3,
+        'Fa': 2,
+        'Po': 1
+    },
+
+    'ExterCond': {
+        'Ex': 5,
+        'Gd': 4,
+        'TA': 3,
+        'Fa': 2,
+        'Po': 1
+    },
+
+    'BsmtQual': {
+        'Ex': 5,
+        'Gd': 4,
+        'TA': 3,
+        'Fa': 2,
+        'Po': 1,
+        'NoBsmt': 0
+    },
+
+    'BsmtCond': {
+        'Ex': 5,
+        'Gd': 4,
+        'TA': 3,
+        'Fa': 2,
+        'Po': 1,
+        'NoBsmt': 0
+    },
+
+    'BsmtExposure': {
+        'Gd': 4,
+        'Av': 3,
+        'Mn': 2,
+        'No': 1,
+        'NoBsmt': 0
+    },
+
+    'BsmtFinType1': {
+        'GLQ': 6,
+        'ALQ': 5,
+        'BLQ': 4,
+        'Rec': 3,
+        'LwQ': 2,
+        'Unf': 1,
+        'NoBsmt': 0
+    },
+
+    'BsmtFinType2': {
+        'GLQ': 6,
+        'ALQ': 5,
+        'BLQ': 4,
+        'Rec': 3,
+        'LwQ': 2,
+        'Unf': 1,
+        'NoBsmt': 0
+    },
+
+    'HeatingQC': {
+        'Ex': 5,
+        'Gd': 4,
+        'TA': 3,
+        'Fa': 2,
+        'Po': 1
+    },
+
+    'KitchenQual': {
+        'Ex': 5,
+        'Gd': 4,
+        'TA': 3,
+        'Fa': 2,
+        'Po': 1
+    },
+
+    'Functional': {
+        'Typ': 7,
+        'Min1': 6,
+        'Min2': 5,
+        'Mod': 4,
+        'Maj1': 3,
+        'Maj2': 2,
+        'Sev': 1,
+        'Sal': 0
+    },
+
+    'FireplaceQu': {
+        'Ex': 5,
+        'Gd': 4,
+        'TA': 3,
+        'Fa': 2,
+        'Po': 1,
+        'NoFireplace': 0
+    },
+
+    'GarageFinish': {
+        'Fin': 3,
+        'RFn': 2,
+        'Unf': 1,
+        'NoGarage': 0
+    },
+
+    'GarageQual': {
+        'Ex': 5,
+        'Gd': 4,
+        'TA': 3,
+        'Fa': 2,
+        'Po': 1,
+        'NoGarage': 0
+    },
+
+    'GarageCond': {
+        'Ex': 5,
+        'Gd': 4,
+        'TA': 3,
+        'Fa': 2,
+        'Po': 1,
+        'NoGarage': 0
+    },
+
+    'PavedDrive': {
+        'Y': 2,
+        'P': 1,
+        'N': 0
+    },
+
+    'PoolQC': {
+        'Ex': 4,
+        'Gd': 3,
+        'TA': 2,
+        'Fa': 1,
+        'NoPool': 0
+    },
+
+    'Fence': {
+        'GdPrv': 4,
+        'MnPrv': 3,
+        'GdWo': 2,
+        'MnWw': 1,
+        'NoFence': 0
+    }
+}
+
+
+for col, mapping in ordinal_mappings.items():
+    df[col] = df[col].map(mapping)
+
+
+df[list(ordinal_mappings.keys())].isnull().sum()
+
+
+freq_cols = [
+    'Neighborhood',
+    'MSSubClass',
+    'Exterior1st',
+    'Exterior2nd',
+    'Shape_Config',
+
+]
+
+def frequency_encoding(df, cols):
+
+    for col in cols:
+        freq_map = df[col].value_counts().to_dict()
+        df[col] = df[col].map(freq_map)
+
+    return df
+
+
+
+
+df = frequency_encoding(df, freq_cols)
+
+
+binary_mappings = {
+
+    'CentralAir': {
+        'Y': 1,
+        'N': 0
+    },
+
+    'Street': {
+        'Pave': 1,
+        'Grvl': 0
+    },
+
+    'Utilities': {
+        'AllPub': 1,
+        'NoSeWa': 0
+    }
+
+}
+
+def binary_encoding(df, mappings):
+
+    for col, mapping in mappings.items():
+        df[col] = df[col].map(mapping)
+
+    return df
+
+
+
+df = binary_encoding(df, binary_mappings)
+
+
+
+onehot_cols = [
+    'MSSubClass',
+    'MSZoning',
+    'Alley',
+    'LandContour',
+    'LotConfig',
+
+    'Condition1',
+    'Condition2',
+
+    'BldgType',
+    'HouseStyle',
+
+    'RoofStyle',
+    'RoofMatl',
+
+    'MasVnrType',
+
+    'Foundation',
+
+    'Heating',
+
+    'Electrical',
+
+    'GarageType',
+
+    'MiscFeature',
+
+    'SaleType',
+    'SaleCondition'
+
+]
+
+
+df = pd.get_dummies(
+    df,
+    columns=onehot_cols,
+    drop_first=True,
+    dtype='int'
+)
+
+
+
+df['MoSold_sin'] = np.sin(2 * np.pi * df['MoSold'] / 12)
+df['MoSold_cos'] = np.cos(2 * np.pi * df['MoSold'] / 12)
+
+
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+
+sparse_cols = [
+
+   'LotFrontage',
+   'BsmtFinSF2',
+   'LowQualFinSF',
+   '3SsnPorch',
+   'MiscVal',
+   'OpenPorchSF',
+   '1stFlrSF',
+   'GrLivArea',
+   'TotalBsmtSF',
+   'BsmtUnfSF',
+   '2ndFlrSF',
+   'GarageArea',
+   'LotArea',
+   'PoolArea',
+   'MasVnrArea',
+   'TotalPorchSF',
+   'BsmtFinSF1',
+   'WoodDeckSF',
+   'EnclosedPorch',
+   'ScreenPorch'
+
+]
+
+# Log transform
+for col in sparse_cols:
+
+    # Create binary feature
+    df[f'Has_{col}'] = (df[col] > 0).astype(int)
+
+    # Apply log transform
+    df[col] = np.log1p(df[col])
+
+# Scaling
+scaler = StandardScaler()
+
+df[sparse_cols] = scaler.fit_transform(df[sparse_cols])
+
+
+X_train_final = df.iloc[:1460]
+X_test_final = df.iloc[1460:]
+
+y_train = np.log1p(df_train["SalePrice"])
+
+
+
+from sklearn.model_selection import train_test_split
+
+X_train_split, X_valid, y_train_split, y_valid = train_test_split(
+    X_train_final,
+    y_train,
+    test_size=0.2,
+    random_state=42
+)
+
+
+
+from sklearn.ensemble import RandomForestRegressor
+
+model = RandomForestRegressor(
+    n_estimators=500,
+    max_depth=15,
+    random_state=42,
+    n_jobs=-1
+)
+
+model.fit(X_train_split, y_train_split)
+
+
+y_pred = model.predict(X_valid)
+
+
+from sklearn.metrics import mean_absolute_error
+from sklearn.metrics import mean_squared_error
+from sklearn.metrics import r2_score
+import numpy as np
+
+mae = mean_absolute_error(y_valid, y_pred)
+
+rmse = np.sqrt(
+    mean_squared_error(y_valid, y_pred)
+)
+
+r2 = r2_score(y_valid, y_pred)
+
+# Adjusted R²
+n = X_valid.shape[0]  # number of samples
+p = X_valid.shape[1]  # number of features
+
+adjusted_r2 = 1 - (
+    ((1 - r2) * (n - 1))
+    / (n - p - 1)
+)
+
+print("MAE :", mae)
+print("RMSE :", rmse)
+print("R2 Score :", r2)
+print("Adjusted R2 Score :", adjusted_r2)
+
+
+final_model = RandomForestRegressor(
+    n_estimators=500,
+    max_depth=15,
+    random_state=42,
+    n_jobs=-1
+)
+
+final_model.fit(X_train_final, y_train)
+
+
+test_predictions = np.expm1(
+    final_model.predict(X_test_final)
+)
+
+
+from xgboost import XGBRegressor
+
+
+xgb_model = XGBRegressor(
+    n_estimators=3000,
+    learning_rate=0.01,
+    max_depth=4,
+    min_child_weight=1,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    objective='reg:squarederror',
+    random_state=42,
+    n_jobs=-1
+)
+
+
+xgb_model.fit(
+    X_train_split,
+    y_train_split
+)
+
+
+y_pred = xgb_model.predict(X_valid)
+
+
+mae = mean_absolute_error(
+    y_valid,
+    y_pred
+)
+
+rmse = np.sqrt(
+    mean_squared_error(
+        y_valid,
+        y_pred
+    )
+)
+
+r2 = r2_score(
+    y_valid,
+    y_pred
+)
+
+# Adjusted R2 Score
+n = X_valid.shape[0]  # rows
+p = X_valid.shape[1]  # features
+
+adjusted_r2 = 1 - (
+    ((1 - r2) * (n - 1))
+    / (n - p - 1)
+)
+
+print("MAE :", mae)
+print("RMSE :", rmse)
+print("R2 Score :", r2)
+print("Adjusted R2 Score :", adjusted_r2)
+
+
+final_xgb = XGBRegressor(
+    n_estimators=3000,
+    learning_rate=0.01,
+    max_depth=4,
+    min_child_weight=1,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    objective='reg:squarederror',
+    random_state=42,
+    n_jobs=-1
+)
+
+final_xgb.fit(
+    X_train_final,
+    y_train
+)
+
+
+
+test_predictions = np.expm1(
+    final_xgb.predict(X_test_final)
+)
+
+
+actual = np.expm1(y_valid)
+predicted = np.expm1(y_pred)
+
+comparison = pd.DataFrame({
+    "Actual Price": actual,
+    "Predicted Price": predicted
+})
+
+print(comparison.head(10))
+
+comparison["Error"] = comparison["Predicted Price"] - comparison["Actual Price"]
+
+comparison["Percentage Error"] = (
+    abs(comparison["Error"])
+    / comparison["Actual Price"]
+) * 100
+
+comparison.sort_values(
+    by="Percentage Error",
+    ascending=False
+).head(10)
+
+mape = (
+    abs(
+        (y_valid - y_pred)
+        / y_valid
+    ).mean()
+) * 100
+
+print("MAPE:", mape)
+
+
+
+
+
+
+
+
+
+
+
+
+

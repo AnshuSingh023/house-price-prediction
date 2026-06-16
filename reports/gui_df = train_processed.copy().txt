@@ -1,0 +1,67 @@
+gui_df = train_processed.copy()
+
+gui_features = [
+    "Neighborhood",
+    "OverallQual",
+    "GarageCars",
+    "TotalSF",
+    "TotalBath",
+    "HouseAge",
+    "PoolArea"
+]
+
+X_gui = gui_df[gui_features]
+
+y_gui = np.log1p(gui_df["SalePrice"])
+
+
+from sklearn.model_selection import train_test_split
+
+X_tr, X_val, y_tr, y_val = train_test_split(
+    X_gui,
+    y_gui,
+    test_size=0.2,
+    random_state=42
+)
+
+
+from xgboost import XGBRegressor
+
+gui_model = XGBRegressor(
+    n_estimators=500,
+    learning_rate=0.05,
+    max_depth=4,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    random_state=42
+)
+
+gui_model.fit(
+    X_tr,
+    y_tr
+)
+
+
+from sklearn.metrics import r2_score
+import numpy as np
+
+pred_log = gui_model.predict(X_val)
+
+pred = np.expm1(pred_log)
+
+actual = np.expm1(y_val)
+
+r2 = r2_score(
+    actual,
+    pred
+)
+
+print("R2 Score:", round(r2,4))
+
+
+import joblib
+
+joblib.dump(
+    gui_model,
+    "gui_xgb_model.pkl"
+)

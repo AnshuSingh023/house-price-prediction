@@ -1,0 +1,97 @@
+          Feature     F_score        p_value          Decision
+8    Neighborhood   71.784865  1.558600e-225              KEEP
+18      ExterQual  443.334831  1.439551e-204              KEEP
+21       BsmtQual  316.148635  8.158548e-196              KEEP
+30    KitchenQual  407.806352  3.032213e-192              KEEP
+34   GarageFinish  213.867028  6.228747e-115              KEEP
+32    FireplaceQu  121.075121  2.971217e-107              KEEP
+20     Foundation  100.253851   5.791895e-91              KEEP
+33     GarageType   80.379992   6.117026e-87              KEEP
+24   BsmtFinType1   64.688200   2.386358e-71              KEEP
+27      HeatingQC   88.394462   2.667062e-67              KEEP
+17     MasVnrType  108.911305   1.279704e-63              KEEP
+23   BsmtExposure   63.939761   7.557758e-50              KEEP
+42  SaleCondition   45.578428   7.988268e-44              KEEP
+15    Exterior1st   18.611743   2.586089e-43              KEEP
+16    Exterior2nd   17.500840   4.842186e-43              KEEP
+41       SaleType   28.863054   5.039767e-42              KEEP
+0        MSZoning   43.840282   8.817634e-35              KEEP
+12     HouseStyle   19.595001   3.376777e-25              KEEP
+35     GarageQual   25.776093   5.388762e-25              KEEP
+36     GarageCond   25.750153   5.711746e-25              KEEP
+3        LotShape   40.132852   6.447524e-25              KEEP
+28     CentralAir   98.305344   1.809506e-22              KEEP
+43   Shape_Config    8.877436   4.118220e-21              KEEP
+29     Electrical   23.074438   1.641208e-18              KEEP
+37     PavedDrive   42.024179   1.803569e-18              KEEP
+13      RoofStyle   17.805497   3.653523e-17              KEEP
+22       BsmtCond   19.708139   8.195794e-16              KEEP
+39          Fence   13.433276   9.379977e-11              KEEP
+11       BldgType   13.011077   2.056736e-10              KEEP
+4     LandContour   12.850188   2.742217e-08              KEEP
+25   BsmtFinType2    7.565378   5.225649e-08              KEEP
+14       RoofMatl    6.727305   7.231445e-08              KEEP
+9      Condition1    6.118017   8.904549e-08              KEEP
+2           Alley   15.176614   2.996380e-07              KEEP
+19      ExterCond    8.798714   5.106681e-07              KEEP
+38         PoolQC   10.509853   7.700989e-07              KEEP
+6       LotConfig    7.809954   3.163167e-06              KEEP
+31     Functional    4.057875   4.841697e-04              KEEP
+26        Heating    4.259819   7.534721e-04              KEEP
+40    MiscFeature    2.593622   3.500367e-02              KEEP
+10     Condition2    2.073899   4.342566e-02              KEEP
+1          Street    2.459290   1.170486e-01  REMOVE CANDIDATE
+7       LandSlope    1.958817   1.413964e-01  REMOVE CANDIDATE
+5       Utilities    0.298804   5.847168e-01  REMOVE CANDIDATE
+
+
+===== KEEP FEATURES =====
+          Feature        p_value
+8    Neighborhood  1.558600e-225
+18      ExterQual  1.439551e-204
+21       BsmtQual  8.158548e-196
+30    KitchenQual  3.032213e-192
+34   GarageFinish  6.228747e-115
+32    FireplaceQu  2.971217e-107
+20     Foundation   5.791895e-91
+33     GarageType   6.117026e-87
+24   BsmtFinType1   2.386358e-71
+27      HeatingQC   2.667062e-67
+17     MasVnrType   1.279704e-63
+23   BsmtExposure   7.557758e-50
+42  SaleCondition   7.988268e-44
+15    Exterior1st   2.586089e-43
+16    Exterior2nd   4.842186e-43
+41       SaleType   5.039767e-42
+0        MSZoning   8.817634e-35
+12     HouseStyle   3.376777e-25
+35     GarageQual   5.388762e-25
+36     GarageCond   5.711746e-25
+3        LotShape   6.447524e-25
+28     CentralAir   1.809506e-22
+43   Shape_Config   4.118220e-21
+29     Electrical   1.641208e-18
+37     PavedDrive   1.803569e-18
+13      RoofStyle   3.653523e-17
+22       BsmtCond   8.195794e-16
+39          Fence   9.379977e-11
+11       BldgType   2.056736e-10
+4     LandContour   2.742217e-08
+25   BsmtFinType2   5.225649e-08
+14       RoofMatl   7.231445e-08
+9      Condition1   8.904549e-08
+2           Alley   2.996380e-07
+19      ExterCond   5.106681e-07
+38         PoolQC   7.700989e-07
+6       LotConfig   3.163167e-06
+31     Functional   4.841697e-04
+26        Heating   7.534721e-04
+40    MiscFeature   3.500367e-02
+10     Condition2   4.342566e-02
+
+
+===== REMOVE CANDIDATE FEATURES =====
+     Feature   p_value
+1     Street  0.117049
+7  LandSlope  0.141396
+5  Utilities  0.584717
